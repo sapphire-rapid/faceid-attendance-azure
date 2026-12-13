@@ -32,7 +32,7 @@ Upload a classroom photo and get back who is present. Faces are matched against 
 
 ## Run the notebook
 
-Open `notebooks/01_train_eval_lfw.ipynb` in Google Colab and select a **T4 GPU** runtime. A full run takes about 25–40 minutes; `QUICK = True` gives a 5-minute smoke test.
+Open `notebooks/01_train_eval_lfw.ipynb` in Google Colab and select a **T4 GPU** runtime. A full run takes about 40 minutes; `QUICK = True` gives a smoke test of about 8 minutes.
 
 ## Results
 
