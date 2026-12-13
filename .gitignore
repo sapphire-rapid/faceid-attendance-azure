@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- project ---
+cache/
+artifacts.zip
+.env
+*.tfstate
+*.tfstate.*
+.terraform/
