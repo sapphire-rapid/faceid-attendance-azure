@@ -35,3 +35,17 @@ def test_rejects_non_image():
     with TestClient(app) as client:
         r = client.post("/attendance", files={"photo": ("x.txt", b"not an image", "text/plain")})
         assert r.status_code == 400
+
+
+def test_home_page_and_sample():
+    with TestClient(app) as client:
+        r = client.get("/")
+        assert r.status_code == 200 and "Class photo attendance" in r.text
+        assert client.get("/sample.jpg").headers["content-type"] == "image/jpeg"
+
+
+def test_enroll_rejects_placeholder_name():
+    with TestClient(app) as client:
+        img = (ART / "collage.jpg").read_bytes()
+        r = client.post("/enroll", data={"name": "string"}, files=[("photos", ("a.jpg", img, "image/jpeg"))])
+        assert r.status_code == 400
