@@ -1,0 +1,69 @@
+name: build-test-deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ["api/**", ".github/workflows/build-deploy.yml"]
+  pull_request:
+    paths: ["api/**", ".github/workflows/build-deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write   # for Azure OIDC login (no stored passwords)
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t app:test api
+
+      - name: Smoke test (health + collage)
+        run: |
+          docker run -d --name api -p 8000:8000 app:test
+          for i in $(seq 1 60); do curl -fs localhost:8000/health && break; sleep 3; done
+          curl -fs localhost:8000/health
+          curl -fs -F "photo=@api/artifacts/collage.jpg" localhost:8000/attendance | tee out.json
+          python3 - <<'PY'
+          import json
+          body = json.load(open("out.json"))
+          truth = json.load(open("api/artifacts/collage_truth.json"))["truth_row_major"]
+          enrolled = {t for t in truth if t != "UNKNOWN"}
+          named = set(body["present"])
+          assert named <= enrolled, f"wrong names: {named - enrolled}"
+          assert len(named) >= 4, f"too few recognised: {named}"
+          print("collage OK:", sorted(named))
+          PY
+
+      - name: Push to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker tag app:test $IMAGE:${{ github.sha }}
+          docker tag app:test $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}
+          docker push $IMAGE:latest
+
+  deploy:
+    needs: build
+    # runs only after the Azure login is set up (see infra/README.md, step 3)
+    if: github.event_name != 'pull_request' && vars.AZURE_CONTAINERAPP_NAME != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Roll out the new image
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update -n ${{ vars.AZURE_CONTAINERAPP_NAME }} -g ${{ vars.AZURE_RESOURCE_GROUP }} \
+            --image ${{ env.IMAGE }}:${{ github.sha }}

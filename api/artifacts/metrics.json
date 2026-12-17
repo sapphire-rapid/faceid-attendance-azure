@@ -1,0 +1,44 @@
+{
+  "ArcFace": {
+    "dim": 512,
+    "FCNN_macro_F1": 0.9596,
+    "centroid_macro_F1": 0.9682,
+    "LFW_verif_acc": 0.9372,
+    "verif_threshold_1to1": 0.2578,
+    "mean_centering": false,
+    "open_threshold": 0.578,
+    "known_accept_correct": 0.8957,
+    "unknown_reject": 0.9876,
+    "unknown_reject_v1": 0.0604,
+    "open_balanced": 0.9417,
+    "cal_balanced": 0.9412
+  },
+  "Facenet512": {
+    "dim": 512,
+    "FCNN_macro_F1": 0.9643,
+    "centroid_macro_F1": 0.9648,
+    "LFW_verif_acc": 0.947,
+    "verif_threshold_1to1": 0.3828,
+    "mean_centering": false,
+    "open_threshold": 0.682,
+    "known_accept_correct": 0.9354,
+    "unknown_reject": 0.9536,
+    "unknown_reject_v1": 0.1672,
+    "open_balanced": 0.9445,
+    "cal_balanced": 0.9547
+  },
+  "VGG-Face": {
+    "dim": 4096,
+    "FCNN_macro_F1": 0.9683,
+    "centroid_macro_F1": 0.9496,
+    "LFW_verif_acc": 0.9343,
+    "verif_threshold_1to1": 0.2702,
+    "mean_centering": false,
+    "open_threshold": 0.563,
+    "known_accept_correct": 0.9139,
+    "unknown_reject": 0.9737,
+    "unknown_reject_v1": 0.0263,
+    "open_balanced": 0.9438,
+    "cal_balanced": 0.9494
+  }
+}

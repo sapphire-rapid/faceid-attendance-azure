@@ -1,0 +1,15 @@
+# API
+fastapi==0.115.*
+uvicorn[standard]==0.34.*
+python-multipart==0.0.*
+# ML runtime (CPU only). DeepFace itself is installed with --no-deps in the Dockerfile
+# so it doesn't pull in the full GPU TensorFlow or detectors we don't use.
+tensorflow-cpu==2.21.0
+tf-keras==2.21.0
+onnxruntime==1.22.*
+opencv-contrib-python-headless==4.11.*
+numpy
+pandas
+requests
+gdown
+tqdm
