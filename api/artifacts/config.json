@@ -1,0 +1,13 @@
+{
+  "model_name": "Facenet512",
+  "detector_backend": "yolov11n",
+  "embedding_dim": 512,
+  "match_threshold": 0.682,
+  "mean_centering": false,
+  "min_face_px": 40,
+  "verification_threshold_1to1": 0.3828,
+  "pipeline": "DeepFace.extract_faces(align=True, color_face='bgr', normalize_face=False) -> DeepFace.represent(detector_backend='skip') -> L2-normalise -> [if mean_centering: subtract gallery.npz:mean, L2-normalise] -> cosine vs gallery centroids -> name if best >= match_threshold else UNKNOWN",
+  "dataset": "LFW (sklearn, funneled), identities with >= 20 photos",
+  "n_identities": 62,
+  "quick_mode": false
+}
