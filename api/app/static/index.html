@@ -88,13 +88,15 @@
   /* the register */
   .register {
     background: var(--card); border-radius: var(--radius-lg); padding: 20px 22px 18px 34px; position: relative;
-    background-image: repeating-linear-gradient(to bottom, transparent 0 39px, var(--rule) 39px 40px);
-    background-position: 0 70px;
   }
   .register::before { content: ""; position: absolute; top: 0; bottom: 0; left: 20px; width: 2px; background: #f0b7b7; }
   .register h2 { font-size: 1.3rem; margin: 0 0 4px; }
   .register .meta { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 12px; min-height: 1.4em; }
-  .register ul { list-style: none; margin: 0; padding: 0; }
+  /* ruled lines live on the list itself, one under every 40px row */
+  .register ul {
+    list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 39px, var(--rule) 39px 40px);
+  }
   .register li {
     height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     cursor: default; border-radius: 6px; padding: 0 6px; margin: 0 -6px;
@@ -105,7 +107,7 @@
   .mark { width: 22px; height: 22px; flex: none; }
   .score { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: 0.9rem; }
   .register li.unk b { color: var(--unknown); font-weight: 400; font-style: italic; }
-  .empty { color: var(--ink-soft); line-height: 40px; }
+  .empty { color: var(--ink-soft); line-height: 40px; font-size: 0.95rem; }
 
   .note { font-size: 0.88rem; color: var(--ink-soft); margin: 14px 0 0; }
   .status { margin-top: 12px; font-size: 0.95rem; min-height: 1.5em; }
