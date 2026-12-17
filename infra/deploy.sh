@@ -4,7 +4,7 @@
 set -euo pipefail
 
 RG=rg-faceid            # resource group: the folder that holds everything
-LOC=${LOC:-centralindia} # region; if your student subscription refuses it, rerun with: LOC=southeastasia bash deploy.sh
+LOC=${LOC:-eastasia}    # Azure for Students (Amrita) allows only a few regions; East Asia is one that also offers Container Apps
 ENV=faceid-env          # Container Apps environment (shared network + logs)
 APP=faceid-api          # the app itself
 IMAGE=ghcr.io/sapphire-rapid/faceid-attendance-azure:latest

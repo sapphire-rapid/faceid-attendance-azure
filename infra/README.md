@@ -26,7 +26,9 @@ If you see `RequestDisallowedByAzure` or a region error, your student subscripti
 az policy assignment list --query "[].parameters.listOfAllowedLocations.value" -o tsv
 ```
 
-Then rerun with one of them, for example `LOC=southeastasia bash deploy.sh`.
+Then rerun with one of them, for example `LOC=koreacentral bash deploy.sh`. Not every allowed region offers Container Apps: India South Central doesn't, and the error message lists the ones that do.
+
+If the app ends up in a `Failed` state because the image was still private, make it public, then run `az containerapp delete -n faceid-api -g rg-faceid --yes` and rerun the create command. Updating an app that's stuck in `Failed` doesn't recover it.
 
 ## 2. Test it
 

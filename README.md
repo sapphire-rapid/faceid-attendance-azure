@@ -27,7 +27,7 @@ Upload a classroom photo and get back who is present. Faces are matched against 
 - [x] Notebook 01 run on Colab: v1 found the open-set threshold problem, v2 fixed it
 - [x] API with tests passing on the collage (5/6 enrolled named, 0 strangers named, ~200 ms on 2 CPU cores)
 - [x] CI: Docker build + smoke test on every push
-- [ ] Deployed to Azure Container Apps
+- [x] Deployed to Azure Container Apps (East Asia): live collage test matches the notebook, ~0.45 s per photo warm on 1 vCPU, ~1.7 s on the first call
 - [ ] CD via OIDC, plus a budget alert
 - [ ] PostgreSQL + pgvector so enrolments survive restarts (currently in memory)
 
@@ -48,6 +48,8 @@ LFW, held-out data. The open-set columns use a threshold calibrated on one half 
 The main lesson: a threshold tuned for 1:1 verification is far too lenient for 1:N gallery matching, so it has to be calibrated on the 1:N task itself.
 
 ## Use the API
+
+Live: https://faceid-api.agreeablebeach-690298b3.eastasia.azurecontainerapps.io/docs. It scales to zero when idle, so the first request after a pause takes longer.
 
 ```bash
 curl $APP_URL/health
