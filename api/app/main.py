@@ -1,5 +1,6 @@
 """FaceID attendance API.
 
+GET  /            the web page (upload a class photo, enroll students)
 POST /attendance  one classroom photo  -> who is present (+ UNKNOWN faces)
 POST /enroll      a name + 1-5 photos -> adds that person to the gallery
 GET  /people      who is enrolled
@@ -15,12 +16,15 @@ from typing import List
 import cv2
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 
 from .gallery import Gallery
 from .recognizer import Recognizer
 
 ARTIFACTS = os.getenv("ARTIFACTS_DIR", os.path.join(os.path.dirname(__file__), "..", "artifacts"))
+STATIC = os.path.join(os.path.dirname(__file__), "static")
 MAX_BYTES = 10 * 1024 * 1024
+PLACEHOLDER_NAMES = {"string", "name", "test", "none", "null"}
 state = {}
 
 
@@ -44,6 +48,17 @@ async def read_image(upload: UploadFile):
     if img is None:
         raise HTTPException(400, f"{upload.filename}: not a readable image")
     return img
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(os.path.join(STATIC, "index.html"))
+
+
+@app.get("/sample.jpg", include_in_schema=False)
+def sample():
+    """The test collage from notebook 01: 6 enrolled people + 2 strangers."""
+    return FileResponse(os.path.join(ARTIFACTS, "collage.jpg"), media_type="image/jpeg")
 
 
 @app.get("/health")
@@ -79,17 +94,19 @@ async def attendance(photo: UploadFile = File(...)):
 
 @app.post("/enroll")
 async def enroll(name: str = Form(...), photos: List[UploadFile] = File(...)):
-    name = name.strip()
-    if not name:
-        raise HTTPException(400, "name is required")
+    name = " ".join(name.split())
+    if not name or name.lower() in PLACEHOLDER_NAMES:
+        raise HTTPException(400, "Enter the student's real name.")
+    if len(name) > 60:
+        raise HTTPException(400, "Names can be at most 60 characters.")
     if not 1 <= len(photos) <= 5:
-        raise HTTPException(400, "send 1 to 5 photos")
+        raise HTTPException(400, "Send between 1 and 5 photos.")
     rec, gal = state["rec"], state["gallery"]
     crops = []
     for p in photos:
         faces = rec.find_faces(await read_image(p))
         if not faces:
-            raise HTTPException(422, f"{p.filename}: no face found")
+            raise HTTPException(422, f"No face found in {p.filename}. Use a clear, front-facing photo.")
         # enrolment photos should show one person: use the largest face
         crops.append(max(faces, key=lambda f: f["box"][2] * f["box"][3])["crop"])
     gal.enroll(name, rec.embed(crops))
